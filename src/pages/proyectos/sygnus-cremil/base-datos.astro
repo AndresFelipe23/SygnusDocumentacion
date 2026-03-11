@@ -1,0 +1,26 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import BaseDatosDoc, { getHeadings } from '../../../docs/proyectos/cremil/base-datos.md';
+
+const pageTitle = 'Base de datos Sygnus Cremil — bdsygnuscremil';
+
+const rawHeadings = getHeadings();
+const headings = rawHeadings
+  .filter((h) => h.depth === 2 || h.depth === 3)
+  .map((h) => ({ id: h.slug, label: h.text, level: h.depth }));
+---
+
+<Layout title={pageTitle} headings={headings}>
+  <div class="mb-6">
+    <a
+      href="/proyectos/sygnus-cremil"
+      class="inline-flex items-center gap-1.5 text-[13px] text-slate-400 hover:text-slate-700 transition-colors group"
+    >
+      <svg class="w-3.5 h-3.5 transition-transform group-hover:-translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+      </svg>
+      Sygnus Cremil
+    </a>
+  </div>
+  <BaseDatosDoc />
+</Layout>

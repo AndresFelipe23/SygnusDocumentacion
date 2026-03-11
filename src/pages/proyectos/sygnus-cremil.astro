@@ -1,0 +1,186 @@
+---
+import Layout from '../../layouts/Layout.astro';
+
+const pageTitle = 'Sygnus Cremil — Documentación del Proyecto';
+
+const headings = [
+  { id: 'descripcion', label: 'Descripción', level: 2 },
+  { id: 'stack-tecnico', label: 'Stack técnico', level: 2 },
+  { id: 'documentacion-disponible', label: 'Documentación disponible', level: 2 },
+];
+
+const docs = [
+  {
+    href: '/proyectos/sygnus-cremil/roles',
+    icon: '🔐',
+    color: 'indigo',
+    title: 'Sistema de Roles',
+    desc: 'Roles definidos, jerarquía, permisos por módulo, control de acceso por página y flujo de autenticación.',
+    tags: ['RBAC', 'ASP.NET', 'Web.config'],
+  },
+  {
+    href: '/proyectos/sygnus-cremil/conceptos',
+    icon: '📚',
+    color: 'sky',
+    title: 'Conceptos del Dominio',
+    desc: 'Definición detallada de entidades, terceros, novedades, libranzas, periodos, planos, paz y salvo, embargos y más.',
+    tags: ['Dominio', 'Negocio', 'Glosario'],
+  },
+  {
+    href: '/proyectos/sygnus-cremil/usuarios',
+    icon: '👤',
+    color: 'emerald',
+    title: 'Sistema de Usuarios',
+    desc: 'Modelo de usuario, flujos de creación, jerarquía de creación y permisos por rol para la gestión de usuarios.',
+    tags: ['Usuarios', 'Seguridad', 'Flujos'],
+  },
+  {
+    href: '/proyectos/sygnus-cremil/consulta-cupo',
+    icon: '💳',
+    color: 'cyan',
+    title: 'Proceso Consulta de Cupo',
+    desc: 'Flujos de ValidaciondeCupo y Consultacupo, cálculo de cupo disponible y validaciones aplicadas antes de la libranza.',
+    tags: ['Cupo', 'Flujos', 'Validaciones'],
+  },
+  {
+    href: '/proyectos/sygnus-cremil/base-datos',
+    icon: '🗄️',
+    color: 'emerald',
+    title: 'Base de datos Sygnus Cremil',
+    desc: 'Diagramas ER (Mermaid) y listado de tablas de bdsygnuscremil: entidades, terceros, funcionarios, novedades, usuarios y más.',
+    tags: ['SQL Server', 'ERD', 'Tablas'],
+  },
+];
+
+const stack = [
+  { label: 'ASP.NET WebForms', color: 'bg-blue-50 text-blue-700 border-blue-200' },
+  { label: 'VB.NET', color: 'bg-indigo-50 text-indigo-700 border-indigo-200' },
+  { label: 'SQL Server', color: 'bg-red-50 text-red-700 border-red-200' },
+  { label: 'ASP.NET Membership', color: 'bg-violet-50 text-violet-700 border-violet-200' },
+  { label: 'IIS', color: 'bg-slate-100 text-slate-700 border-slate-200' },
+  { label: 'Stored Procedures', color: 'bg-amber-50 text-amber-700 border-amber-200' },
+];
+---
+
+<Layout title={pageTitle} headings={headings}>
+  <div class="space-y-10">
+
+    <!-- Header del proyecto -->
+    <div>
+      <div class="flex items-start gap-4 mb-5">
+        <div class="h-12 w-12 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center text-white text-xl flex-shrink-0 shadow-md shadow-indigo-500/30">
+          ◆
+        </div>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center gap-2 flex-wrap mb-1">
+            <h1 class="text-2xl font-bold text-slate-900 leading-tight">Sygnus Cremil</h1>
+            <span class="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[11px] font-medium text-emerald-700">
+              <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+              Activo
+            </span>
+          </div>
+          <p class="text-sm text-slate-400 font-mono">PLATAFORMA_SYGNUS_CREMIL</p>
+        </div>
+      </div>
+
+      <p id="descripcion" class="text-[15px] text-slate-600 leading-relaxed max-w-2xl">
+        Plataforma web de gestión administrativa para <strong class="text-slate-800">CREMIL</strong> (Caja de Retiro de las Fuerzas Militares). Gestiona usuarios, roles, entidades, terceros, novedades y procesos operativos mediante un sistema basado en roles con control de acceso granular por página.
+      </p>
+    </div>
+
+    <!-- Separador -->
+    <hr class="border-slate-200" />
+
+    <!-- Stack técnico -->
+    <div>
+      <h2 id="stack-tecnico" class="text-xs font-semibold uppercase tracking-widest text-slate-400 mb-3">
+        Stack técnico
+      </h2>
+      <div class="flex flex-wrap gap-2">
+        {stack.map((item) => (
+          <span class={`inline-flex items-center rounded-lg border px-3 py-1 text-xs font-medium ${item.color}`}>
+            {item.label}
+          </span>
+        ))}
+      </div>
+    </div>
+
+    <!-- Separador -->
+    <hr class="border-slate-200" />
+
+    <!-- Documentación disponible -->
+    <div>
+      <h2 id="documentacion-disponible" class="text-xs font-semibold uppercase tracking-widest text-slate-400 mb-4">
+        Documentación disponible
+      </h2>
+      <div class="grid gap-3 sm:grid-cols-2">
+        {docs.map((doc) => (
+          <a
+            href={doc.href}
+            class="group relative flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-5 hover:border-indigo-300 hover:shadow-md hover:shadow-indigo-100 transition-all duration-200"
+          >
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-3">
+                <span class="text-2xl leading-none">{doc.icon}</span>
+                <p class="text-sm font-semibold text-slate-800 group-hover:text-indigo-700 transition-colors">
+                  {doc.title}
+                </p>
+              </div>
+              <svg class="w-4 h-4 text-slate-300 group-hover:text-indigo-400 transition-colors flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+              </svg>
+            </div>
+            <p class="text-[13px] text-slate-500 leading-relaxed">
+              {doc.desc}
+            </p>
+            <div class="flex flex-wrap gap-1.5">
+              {doc.tags.map((tag) => (
+                <span class="rounded-md bg-slate-50 border border-slate-200 px-2 py-0.5 text-[11px] font-medium text-slate-500">
+                  {tag}
+                </span>
+              ))}
+            </div>
+          </a>
+        ))}
+
+        <!-- Card de próximos documentos -->
+        <div class="flex flex-col gap-3 rounded-xl border border-dashed border-slate-200 bg-slate-50/50 p-5 opacity-60">
+          <div class="flex items-center gap-3">
+            <span class="text-2xl leading-none">📋</span>
+            <p class="text-sm font-medium text-slate-500">Más documentación próximamente</p>
+          </div>
+          <p class="text-[13px] text-slate-400 leading-relaxed">
+            Stored procedures, flujos de negocio y guías de despliegue.
+          </p>
+          <div class="flex flex-wrap gap-1.5">
+            {['BD', 'SPs', 'Flujos', 'Deploy'].map((tag) => (
+              <span class="rounded-md bg-white border border-slate-200 px-2 py-0.5 text-[11px] font-medium text-slate-400">
+                {tag}
+              </span>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Info técnica rápida -->
+    <div class="rounded-xl border border-slate-200 bg-slate-50 divide-y divide-slate-200">
+      <div class="px-5 py-3">
+        <p class="text-[11px] font-semibold uppercase tracking-widest text-slate-400">Detalles del sistema</p>
+      </div>
+      {[
+        { label: 'Framework', value: 'ASP.NET WebForms (.NET Framework)' },
+        { label: 'Lenguaje', value: 'Visual Basic .NET (VB.NET)' },
+        { label: 'Autenticación', value: 'ASP.NET Membership Provider + 2FA' },
+        { label: 'Autorización', value: 'RBAC — 7 roles con control por web.config y BD' },
+        { label: 'Base de datos', value: 'SQL Server con stored procedures' },
+      ].map((row) => (
+        <div class="flex items-baseline gap-4 px-5 py-2.5">
+          <span class="text-[12px] text-slate-400 w-28 flex-shrink-0">{row.label}</span>
+          <span class="text-[13px] text-slate-700 font-medium">{row.value}</span>
+        </div>
+      ))}
+    </div>
+
+  </div>
+</Layout>

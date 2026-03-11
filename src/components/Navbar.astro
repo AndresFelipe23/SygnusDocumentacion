@@ -1,0 +1,281 @@
+---
+import { searchIndex } from '../data/nav';
+
+const searchData = JSON.stringify(searchIndex);
+---
+
+<header class="flex-shrink-0 z-50 border-b border-slate-200 bg-white">
+  <div class="px-4 sm:px-6 h-14 flex items-center gap-4">
+
+    <!-- Logo + título -->
+    <div class="flex items-center gap-3 flex-shrink-0">
+      <div class="h-8 w-8 rounded-lg bg-gradient-to-br from-cyan-500 via-sky-500 to-indigo-600 flex items-center justify-center text-white font-bold text-sm shadow-md shadow-cyan-500/30">
+        S
+      </div>
+      <div class="leading-tight hidden sm:block">
+        <p class="text-sm font-semibold text-slate-900 leading-none">Sygnus</p>
+        <p class="text-[11px] text-slate-400 leading-none mt-0.5">Documentación técnica</p>
+      </div>
+    </div>
+
+    <!-- Buscador centrado -->
+    <div class="flex-1 flex justify-center">
+      <div class="relative w-full max-w-md" id="search-container">
+        <div class="relative">
+          <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0"/>
+          </svg>
+          <input
+            id="search-input"
+            type="text"
+            placeholder="Buscar en títulos y en el contenido..."
+            autocomplete="off"
+            class="w-full h-8 pl-9 pr-10 text-[13px] bg-slate-50 border border-slate-200 rounded-lg text-slate-700 placeholder-slate-400 focus:outline-none focus:border-cyan-400 focus:bg-white focus:ring-2 focus:ring-cyan-400/20 transition-all"
+          />
+          <kbd class="absolute right-2.5 top-1/2 -translate-y-1/2 hidden sm:inline-flex items-center rounded border border-slate-200 bg-white px-1.5 text-[10px] font-medium text-slate-400">
+            /
+          </kbd>
+        </div>
+
+        <!-- Dropdown de resultados -->
+        <div
+          id="search-results"
+          class="absolute top-full left-0 right-0 mt-1.5 bg-white border border-slate-200 rounded-xl shadow-lg overflow-hidden hidden z-50"
+        >
+          <div id="search-results-list" class="max-h-72 overflow-y-auto py-1"></div>
+          <div id="search-empty" class="hidden px-4 py-6 text-center text-[13px] text-slate-400">
+            Sin resultados para tu búsqueda
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Derecha: badge + menú móvil -->
+    <div class="flex items-center gap-3 flex-shrink-0">
+      <span class="hidden md:inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-[11px] font-medium text-emerald-700">
+        <span class="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+        Activo
+      </span>
+      <button
+        type="button"
+        id="mobile-menu-btn"
+        class="md:hidden inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white p-1.5 text-slate-600 hover:bg-slate-50 transition-colors"
+        aria-label="Abrir navegación"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<script define:vars={{ searchData }}>
+  const searchIndex = JSON.parse(searchData);
+
+  const searchInput = document.getElementById('search-input');
+  const searchResults = document.getElementById('search-results');
+  const searchResultsList = document.getElementById('search-results-list');
+  const searchEmpty = document.getElementById('search-empty');
+
+  let contentIndex = null;
+
+  /** Carga el índice de contenido (solo una vez) */
+  async function ensureContentIndex() {
+    if (contentIndex) return contentIndex;
+    try {
+      const res = await fetch('/search-content.json');
+      if (res.ok) contentIndex = await res.json();
+    } catch (_) {}
+    return contentIndex;
+  }
+
+  /** Normaliza texto para búsqueda: minúsculas y sin acentos */
+  function normalize(str) {
+    if (!str) return '';
+    return str
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/\p{Mc}/gu, '')
+      .replace(/[\u0300-\u036f]/g, '');
+  }
+
+  /** Extrae palabras de la consulta (normalizadas) */
+  function getWords(q) {
+    return normalize(q)
+      .split(/\s+/)
+      .filter(Boolean);
+  }
+
+  /** Comprueba si el texto contiene todas las palabras */
+  function containsAllWords(text, words) {
+    const n = normalize(text || '');
+    return words.every((w) => n.includes(w));
+  }
+
+  /** Extrae un fragmento del contenido alrededor de la primera coincidencia */
+  function getSnippet(contentPlain, words) {
+    if (!contentPlain || !words.length) return '';
+    const first = words[0];
+    const idx = normalize(contentPlain).indexOf(normalize(first));
+    if (idx === -1) return contentPlain.slice(0, 100).trim() + (contentPlain.length > 100 ? '…' : '');
+    const start = Math.max(0, idx - 35);
+    const end = Math.min(contentPlain.length, idx + first.length + 70);
+    const snip = (start > 0 ? '…' : '') + contentPlain.slice(start, end).trim() + (end < contentPlain.length ? '…' : '');
+    return snip.replace(/\s+/g, ' ');
+  }
+
+  /** Puntuación para ordenar por relevancia (nav) */
+  function score(item, words, queryNorm) {
+    const labelNorm = normalize(item.label);
+    const sectionNorm = normalize(item.section || '');
+    const keywordsNorm = (item.keywords || []).map(normalize).join(' ');
+    const fullNorm = `${labelNorm} ${sectionNorm} ${keywordsNorm}`;
+    if (words.length === 0) return 0;
+    const firstWord = words[0];
+    const exactPhrase = fullNorm.includes(queryNorm);
+    const labelStarts = labelNorm.startsWith(firstWord);
+    const labelContainsAll = containsAllWords(item.label, words);
+    const sectionContainsAll = item.section && containsAllWords(item.section, words);
+    const keywordsContainAll = (item.keywords || []).length && containsAllWords(keywordsNorm, words);
+    if (exactPhrase) return 100;
+    if (labelStarts && labelContainsAll) return 80;
+    if (labelContainsAll) return 60;
+    if (keywordsContainAll && labelNorm.includes(firstWord)) return 55;
+    if (sectionContainsAll && labelNorm.includes(firstWord)) return 40;
+    if (fullNorm.includes(firstWord)) return 20;
+    return 10;
+  }
+
+  async function renderResults(query) {
+    const q = query.trim();
+    if (!q) {
+      closeSearch();
+      return;
+    }
+
+    const words = getWords(q);
+    const queryNorm = normalize(q);
+
+    // Resultados del menú (título, sección, keywords)
+    const navMatches = searchIndex
+      .filter((item) => {
+        const labelNorm = normalize(item.label);
+        const sectionNorm = normalize(item.section || '');
+        const keywordsNorm = (item.keywords || []).map(normalize).join(' ');
+        const full = `${labelNorm} ${sectionNorm} ${keywordsNorm}`;
+        return words.every((w) => full.includes(w));
+      })
+      .map((item) => ({ ...item, score: score(item, words, queryNorm), snippet: null }));
+
+    // Resultados del contenido (texto de los .md)
+    await ensureContentIndex();
+    let contentMatches = [];
+    if (contentIndex && contentIndex.pages) {
+      contentMatches = contentIndex.pages
+        .filter((page) => containsAllWords(page.contentNormalized, words))
+        .map((page) => ({
+          href: page.href,
+          label: page.title,
+          section: 'En el contenido',
+          snippet: getSnippet(page.contentPlain, words),
+          fromContent: true,
+          score: 50,
+        }));
+    }
+
+    // Unir por href: si coincide en nav y contenido, quedarse con nav y añadir snippet
+    const byHref = new Map();
+    navMatches.forEach((m) => byHref.set(m.href, { ...m, fromNav: true }));
+    contentMatches.forEach((m) => {
+      if (byHref.has(m.href)) {
+        const existing = byHref.get(m.href);
+        if (m.snippet) existing.snippet = m.snippet;
+      } else {
+        byHref.set(m.href, { ...m, fromNav: false });
+      }
+    });
+
+    const matches = Array.from(byHref.values()).sort((a, b) => (b.score || 0) - (a.score || 0));
+
+    searchResultsList.innerHTML = '';
+    searchResults.classList.remove('hidden');
+
+    if (matches.length === 0) {
+      searchResultsList.classList.add('hidden');
+      searchEmpty.classList.remove('hidden');
+      searchEmpty.textContent = 'Sin resultados. Prueba con otras palabras o buscar en el contenido de las páginas.';
+      return;
+    }
+
+    searchEmpty.classList.add('hidden');
+    searchResultsList.classList.remove('hidden');
+
+    matches.forEach((item) => {
+      const a = document.createElement('a');
+      a.href = item.href;
+      a.className = 'flex items-start gap-3 px-4 py-2.5 hover:bg-slate-50 transition-colors group';
+      a.innerHTML = `
+        <svg class="w-3.5 h-3.5 text-slate-300 group-hover:text-cyan-500 flex-shrink-0 mt-0.5 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+        </svg>
+        <div class="min-w-0 flex-1">
+          <p class="text-[13px] font-medium text-slate-700 group-hover:text-slate-900 truncate">${escapeHtml(item.label)}</p>
+          ${item.section ? `<p class="text-[11px] text-slate-400 truncate">${escapeHtml(item.section)}</p>` : ''}
+          ${item.snippet ? `<p class="text-[11px] text-slate-500 mt-0.5 line-clamp-2">${escapeHtml(item.snippet)}</p>` : ''}
+        </div>
+      `;
+      a.addEventListener('click', () => {
+        closeSearch();
+        searchInput.value = '';
+      });
+      searchResultsList.appendChild(a);
+    });
+  }
+
+  function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+  }
+
+  function closeSearch() {
+    searchResults.classList.add('hidden');
+    searchResultsList.innerHTML = '';
+    searchEmpty.classList.add('hidden');
+    searchEmpty.textContent = 'Sin resultados para tu búsqueda';
+  }
+
+  let debounceTimer;
+  searchInput?.addEventListener('input', (e) => {
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(() => renderResults(e.target.value), 150);
+  });
+
+  searchInput?.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      closeSearch();
+      searchInput.blur();
+    }
+    if (e.key === 'Enter') {
+      const first = searchResultsList.querySelector('a');
+      if (first) {
+        first.click();
+        searchInput.value = '';
+      }
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === '/' && e.target.tagName !== 'INPUT' && e.target.tagName !== 'TEXTAREA') {
+      e.preventDefault();
+      searchInput?.focus();
+    }
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!document.getElementById('search-container')?.contains(e.target)) {
+      closeSearch();
+    }
+  });
+</script>

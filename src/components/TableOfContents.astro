@@ -1,0 +1,82 @@
+---
+interface Heading {
+  id: string;
+  label: string;
+  level: number;
+}
+
+const { headings } = Astro.props as { headings: Heading[] };
+---
+
+{headings.length > 0 && (
+  <aside class="hidden lg:block w-52 flex-shrink-0" aria-label="Índice">
+    <div class="sticky top-6">
+      <p class="text-[10px] font-semibold uppercase tracking-widest text-slate-400 mb-3 px-2">
+        En esta página
+      </p>
+      <ul class="space-y-0.5">
+        {headings.map((item) => (
+          <li>
+            <a
+              href={`#${item.id}`}
+              class={`toc-link block text-[12px] py-1 px-2 rounded-md text-slate-400 hover:text-slate-800 hover:bg-slate-100 transition-colors leading-snug ${
+                item.level === 3 ? 'pl-5 text-[11px]' : ''
+              }`}
+            >
+              {item.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </aside>
+)}
+
+<script>
+  // Resaltar ítem activo del TOC al hacer scroll
+  const tocLinks = document.querySelectorAll('.toc-link');
+  if (tocLinks.length > 0) {
+    const headingEls = Array.from(
+      document.querySelectorAll('.mdx-content h2, .mdx-content h3')
+    ) as HTMLElement[];
+    const mainEl = document.querySelector('main');
+
+    function onScroll() {
+      const scrollTop = mainEl ? mainEl.scrollTop : window.scrollY;
+      let current = headingEls[0];
+
+      for (const el of headingEls) {
+        if (scrollTop + 100 >= el.offsetTop) current = el;
+      }
+
+      tocLinks.forEach((link) => {
+        link.classList.remove('text-cyan-600', 'font-medium', 'bg-cyan-50');
+        link.classList.add('text-slate-400');
+      });
+
+      if (current) {
+        const activeLink = document.querySelector(`.toc-link[href="#${current.id}"]`);
+        if (activeLink) {
+          activeLink.classList.remove('text-slate-400');
+          activeLink.classList.add('text-cyan-600', 'font-medium', 'bg-cyan-50');
+        }
+      }
+    }
+
+    (mainEl ?? window).addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+  }
+
+  // Scroll suave al hacer click en el TOC
+  document.querySelectorAll('.toc-link').forEach((link) => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      const href = link.getAttribute('href');
+      const target = href ? document.querySelector(href) : null;
+      const mainEl = document.querySelector('main');
+      if (target && mainEl) {
+        mainEl.scrollTo({ top: (target as HTMLElement).offsetTop - 24, behavior: 'smooth' });
+      }
+    });
+  });
+</script>

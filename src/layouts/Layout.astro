@@ -1,0 +1,89 @@
+---
+import "../styles/global.css";
+import Navbar from '../components/Navbar.astro';
+import Sidebar from '../components/Sidebar.astro';
+import TableOfContents from '../components/TableOfContents.astro';
+
+interface Heading {
+  id: string;
+  label: string;
+  level: number;
+}
+
+const { title = 'Sygnus - Documentación', headings = [] } = Astro.props as {
+  title?: string;
+  headings?: Heading[];
+};
+---
+
+<!doctype html>
+<html lang="es" class="h-full">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{title}</title>
+  </head>
+  <body class="h-full flex flex-col bg-slate-50 text-slate-900 antialiased overflow-hidden">
+
+    <Navbar />
+
+    <div class="flex flex-1 overflow-hidden">
+      <Sidebar />
+
+      <main class="flex-1 overflow-y-auto">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-10 py-8 flex gap-10 xl:gap-14">
+
+          <article class="flex-1 min-w-0 mdx-content">
+            <slot />
+          </article>
+
+          <TableOfContents headings={headings} />
+
+        </div>
+      </main>
+    </div>
+
+    <script type="module">
+      import mermaid from 'mermaid';
+
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: 'neutral',
+        fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
+        fontSize: 13,
+        flowchart: { curve: 'basis', padding: 20 },
+        themeVariables: {
+          primaryColor: '#e0f2fe',
+          primaryTextColor: '#0f172a',
+          primaryBorderColor: '#7dd3fc',
+          lineColor: '#94a3b8',
+          secondaryColor: '#f1f5f9',
+          tertiaryColor: '#f8fafc',
+        },
+      });
+
+      // Shiki genera <pre data-language="mermaid"> — seleccionamos por ese atributo
+      const mermaidBlocks = document.querySelectorAll('pre[data-language="mermaid"]');
+
+      for (const pre of mermaidBlocks) {
+        const code = pre.querySelector('code')?.textContent ?? '';
+        if (!code.trim()) continue;
+
+        try {
+          const id = 'mermaid-' + Math.random().toString(36).slice(2);
+          const { svg } = await mermaid.render(id, code.trim());
+
+          const wrapper = document.createElement('div');
+          wrapper.className = 'mermaid-diagram';
+          wrapper.innerHTML = svg;
+          pre.replaceWith(wrapper);
+        } catch (err) {
+          console.error('Mermaid error:', err);
+        }
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,189 @@
+---
+import Layout from '../layouts/Layout.astro';
+
+const proyectosActivos = [
+  {
+    href: '/proyectos/sygnus-cremil',
+    icon: '◆',
+    iconColor: 'text-indigo-500',
+    iconBg: 'bg-indigo-50 border-indigo-100',
+    title: 'Sygnus Cremil',
+    desc: 'Plataforma de gestión administrativa para CREMIL. Roles, usuarios, consulta de cupo, novedades y procesos operativos.',
+    badge: 'Activo',
+    badgeColor: 'bg-emerald-50 border-emerald-200 text-emerald-700',
+    docs: [
+      { href: '/proyectos/sygnus-cremil/roles',        label: 'Sistema de Roles' },
+      { href: '/proyectos/sygnus-cremil/conceptos',    label: 'Conceptos del Dominio' },
+      { href: '/proyectos/sygnus-cremil/usuarios',     label: 'Sistema de Usuarios' },
+      { href: '/proyectos/sygnus-cremil/consulta-cupo', label: 'Proceso Consulta de Cupo' },
+    ],
+  },
+];
+
+const proyectosPendientes = [
+  {
+    icon: '◆',
+    iconColor: 'text-violet-400',
+    title: 'Sygnus Humano',
+    desc: 'Plataforma de gestión para Fuerzas Militares — variante HUMANO.',
+  },
+  {
+    icon: '◆',
+    iconColor: 'text-sky-400',
+    title: 'Portal del beneficiario CREMIL',
+    desc: 'Portal web de autogestión para beneficiarios de CREMIL.',
+  },
+  {
+    icon: '◆',
+    iconColor: 'text-sky-400',
+    title: 'Portal del beneficiario HUMANO',
+    desc: 'Portal web de autogestión para beneficiarios HUMANO.',
+  },
+];
+
+const arquitectura = [
+  { icon: '◆', color: 'text-cyan-500',    bg: 'bg-cyan-50 border-cyan-100',    href: '/servicios',         label: 'Servicios y APIs',           desc: 'Endpoints, contratos y autenticación.' },
+  { icon: '◆', color: 'text-emerald-500', bg: 'bg-emerald-50 border-emerald-100', href: '/bases-datos',    label: 'Bases de datos',             desc: 'Esquemas, tablas y relaciones.' },
+  { icon: '◆', color: 'text-amber-500',   bg: 'bg-amber-50 border-amber-100',   href: '/stored-procedures', label: 'Procedimientos almacenados', desc: 'SPs críticos del sistema.' },
+];
+
+const conocimiento = [
+  { icon: '◆', color: 'text-fuchsia-500', bg: 'bg-fuchsia-50 border-fuchsia-100', href: '/procesos', label: 'Procesos y guías', desc: 'Flujos operativos paso a paso.' },
+  { icon: '◆', color: 'text-slate-400',   bg: 'bg-slate-50 border-slate-200',     href: '/glosario', label: 'Glosario',        desc: 'Definición de términos del dominio.' },
+];
+
+const stats = [
+  { value: '1',  label: 'Proyecto activo' },
+  { value: '4',  label: 'Documentos disponibles' },
+  { value: '7',  label: 'Roles documentados' },
+  { value: '10', label: 'Conceptos del dominio' },
+];
+---
+
+<Layout title="Sygnus — Documentación técnica">
+  <div class="space-y-10">
+
+    <!-- Hero -->
+    <div>
+      <div class="inline-flex items-center gap-2 rounded-full bg-cyan-50 border border-cyan-200 px-3 py-1 text-xs font-medium text-cyan-700 mb-5">
+        <span class="h-1.5 w-1.5 rounded-full bg-cyan-400 animate-pulse"></span>
+        Portal activo
+      </div>
+      <h1 class="text-3xl font-bold text-slate-900 tracking-tight mb-3 leading-tight">
+        Sygnus Documentación
+      </h1>
+      <p class="text-[15px] text-slate-500 leading-relaxed max-w-xl">
+        Centro de conocimiento técnico interno. Servicios, proyectos, bases de datos, procedimientos almacenados y guías operativas del sistema.
+      </p>
+    </div>
+
+    <!-- Stats -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      {stats.map((s) => (
+        <div class="rounded-xl border border-slate-200 bg-white px-4 py-3 text-center">
+          <p class="text-2xl font-bold text-slate-900">{s.value}</p>
+          <p class="text-[11px] text-slate-400 mt-0.5">{s.label}</p>
+        </div>
+      ))}
+    </div>
+
+    <hr class="border-slate-200" />
+
+    <!-- Proyectos activos -->
+    <section>
+      <h2 class="text-xs font-semibold uppercase tracking-widest text-slate-400 mb-4">Proyectos</h2>
+      <div class="space-y-3">
+        {proyectosActivos.map((p) => (
+          <div class="rounded-xl border border-slate-200 bg-white overflow-hidden">
+            <!-- Cabecera del proyecto -->
+            <a href={p.href} class="flex items-center justify-between gap-3 px-5 py-4 hover:bg-slate-50 transition-colors group">
+              <div class="flex items-center gap-3">
+                <div class={`h-9 w-9 rounded-lg border flex items-center justify-center flex-shrink-0 ${p.iconBg}`}>
+                  <span class={`text-sm ${p.iconColor}`}>{p.icon}</span>
+                </div>
+                <div>
+                  <div class="flex items-center gap-2">
+                    <p class="text-sm font-semibold text-slate-800 group-hover:text-slate-900">{p.title}</p>
+                    <span class={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-medium ${p.badgeColor}`}>
+                      {p.badge}
+                    </span>
+                  </div>
+                  <p class="text-xs text-slate-400 mt-0.5 max-w-md">{p.desc}</p>
+                </div>
+              </div>
+              <svg class="w-4 h-4 text-slate-300 group-hover:text-slate-500 flex-shrink-0 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+              </svg>
+            </a>
+            <!-- Sub-documentos -->
+            <div class="border-t border-slate-100 px-5 py-2.5 flex flex-wrap gap-2 bg-slate-50/60">
+              {p.docs.map((d) => (
+                <a
+                  href={d.href}
+                  class="inline-flex items-center gap-1.5 rounded-lg bg-white border border-slate-200 px-3 py-1 text-[12px] text-slate-600 hover:border-indigo-300 hover:text-indigo-700 transition-colors"
+                >
+                  <span class="text-[9px] text-indigo-400">◆</span>
+                  {d.label}
+                </a>
+              ))}
+            </div>
+          </div>
+        ))}
+
+        <!-- Proyectos pendientes -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-2">
+          {proyectosPendientes.map((p) => (
+            <div class="flex items-start gap-3 rounded-xl border border-dashed border-slate-200 bg-slate-50/50 px-4 py-3.5 opacity-55">
+              <span class={`text-sm flex-shrink-0 mt-0.5 ${p.iconColor}`}>{p.icon}</span>
+              <div>
+                <p class="text-sm font-medium text-slate-600">{p.title}</p>
+                <p class="text-[11px] text-slate-400 mt-0.5 leading-relaxed">{p.desc}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <hr class="border-slate-200" />
+
+    <!-- Arquitectura técnica -->
+    <section>
+      <h2 class="text-xs font-semibold uppercase tracking-widest text-slate-400 mb-4">Arquitectura técnica</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        {arquitectura.map((item) => (
+          <div class="flex items-start gap-3 rounded-xl border border-dashed border-slate-200 bg-slate-50/50 px-4 py-3.5 opacity-55">
+            <div class={`h-7 w-7 rounded-lg border flex items-center justify-center flex-shrink-0 mt-0.5 ${item.bg}`}>
+              <span class={`text-[10px] ${item.color}`}>{item.icon}</span>
+            </div>
+            <div>
+              <p class="text-sm font-medium text-slate-600">{item.label}</p>
+              <p class="text-[11px] text-slate-400 mt-0.5">{item.desc}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <hr class="border-slate-200" />
+
+    <!-- Conocimiento -->
+    <section>
+      <h2 class="text-xs font-semibold uppercase tracking-widest text-slate-400 mb-4">Conocimiento</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        {conocimiento.map((item) => (
+          <div class="flex items-start gap-3 rounded-xl border border-dashed border-slate-200 bg-slate-50/50 px-4 py-3.5 opacity-55">
+            <div class={`h-7 w-7 rounded-lg border flex items-center justify-center flex-shrink-0 mt-0.5 ${item.bg}`}>
+              <span class={`text-[10px] ${item.color}`}>{item.icon}</span>
+            </div>
+            <div>
+              <p class="text-sm font-medium text-slate-600">{item.label}</p>
+              <p class="text-[11px] text-slate-400 mt-0.5">{item.desc}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+
+  </div>
+</Layout>

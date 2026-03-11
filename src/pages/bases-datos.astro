@@ -1,0 +1,98 @@
+---
+import Layout from '../layouts/Layout.astro';
+import schema from '../data/sygnus-cremil-schema.json';
+
+const pageTitle = 'Bases de datos — Sygnus Documentación';
+
+const headings: { id: string; label: string; level: number }[] = [
+  { id: 'bdsygnuscremil', label: 'bdsygnuscremil (Sygnus Cremil)', level: 2 },
+  ...schema.tables.map((t) => ({
+    id: `tbl-${t.tableName}`,
+    label: t.tableName,
+    level: 3,
+  })),
+];
+
+function slug(name: string): string {
+  return `tbl-${name}`;
+}
+---
+
+<Layout title={pageTitle} headings={headings}>
+  <div class="space-y-8">
+    <div>
+      <h1 class="text-2xl font-bold text-slate-900 mb-2">Bases de datos</h1>
+      <p class="text-slate-600 text-[15px]">
+        Esquema de la base de datos de la plataforma Sygnus Cremil. Cada tabla se muestra con todos sus campos, tipo, nulabilidad, identidad y clave primaria.
+        El script completo está en <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[13px]">src/docs/bases-de-datos/script.sql</code>.
+      </p>
+    </div>
+
+    <section id="bdsygnuscremil" class="scroll-mt-6">
+      <h2 class="text-lg font-semibold text-slate-800 mb-1 flex items-center gap-2">
+        <span class="text-emerald-600">◆</span> {schema.database}
+      </h2>
+      <p class="text-sm text-slate-500 mb-6">{schema.description} · {schema.tables.length} tablas</p>
+
+      <div class="space-y-6">
+        {schema.tables.map((table) => (
+          <article
+            id={slug(table.tableName)}
+            class="scroll-mt-6 rounded-xl border border-slate-200 bg-white overflow-hidden shadow-sm"
+          >
+            <div class="px-4 py-3 border-b border-slate-100 bg-slate-50/80">
+              <h3 class="font-mono text-sm font-semibold text-slate-800">{table.tableName}</h3>
+              <p class="text-xs text-slate-500 mt-0.5">{table.columns.length} columnas</p>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-slate-200 bg-slate-50/50">
+                    <th class="px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500">Campo</th>
+                    <th class="px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500">Tipo</th>
+                    <th class="px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500 w-24">Nulo</th>
+                    <th class="px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500 w-24">Identidad</th>
+                    <th class="px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500 w-28">Clave primaria</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {table.columns.map((col, i) => (
+                    <tr class={`border-b border-slate-100 ${i % 2 === 0 ? 'bg-white' : 'bg-slate-50/30'}`}>
+                      <td class="px-4 py-2 font-mono text-[13px] text-slate-800">{col.name}</td>
+                      <td class="px-4 py-2 font-mono text-[12px] text-slate-600">{col.type}</td>
+                      <td class="px-4 py-2 text-[12px]">
+                        {col.nullable ? (
+                          <span class="text-amber-600">Sí</span>
+                        ) : (
+                          <span class="text-emerald-600 font-medium">No</span>
+                        )}
+                      </td>
+                      <td class="px-4 py-2 text-[12px]">
+                        {col.identity ? (
+                          <span class="text-indigo-600 font-medium">Sí</span>
+                        ) : (
+                          <span class="text-slate-400">—</span>
+                        )}
+                      </td>
+                      <td class="px-4 py-2">
+                        {col.primaryKey ? (
+                          <span class="inline-flex items-center rounded bg-emerald-100 text-emerald-800 px-1.5 py-0.5 text-[11px] font-medium">PK</span>
+                        ) : (
+                          <span class="text-slate-400">—</span>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <p class="text-xs text-slate-400 pt-4">
+      Generado desde <code class="rounded bg-slate-100 px-1 py-0.5">script.sql</code>. Para actualizar el listado, ejecuta <code class="rounded bg-slate-100 px-1 py-0.5">node scripts/parse-sql-schema.mjs</code>.
+    </p>
+  </div>
+</Layout>
